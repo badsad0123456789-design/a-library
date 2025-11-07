@@ -2,7 +2,7 @@ package csvparser
 
 import "strings"
 
-func parseCSVLine(line string) []string {
+func ParseCSVLine(line string) []string {
 	var fields []string
 	var currentField strings.Builder
 

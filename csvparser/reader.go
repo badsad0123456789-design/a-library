@@ -21,6 +21,10 @@ func (cp *CSVParser) ReadLine(r io.Reader) (string, error) {
 	}
 
 	cp.lastLine = line
-	cp.fields = parseCSVLine(line)
+	cp.fields = ParseCSVLine(line)
 	return line, nil
+}
+
+func A() {
+	//
 }
