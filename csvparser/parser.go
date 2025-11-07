@@ -1,46 +1,51 @@
 package csvparser
 
-import "csvparser/errors"
-
 func ParseCSVLine(line string) ([]string, error) {
 	if len(line) == 0 {
-		return []string{}, nil
+		return []string{""}, nil
 	}
+
 	var fields []string
 	var currentField []byte
 	inQuotes := false
-	for i := 0; i < len(line); i++ {
+	i := 0
+
+	for i < len(line) {
 		char := line[i]
 
 		if inQuotes {
 			if char == '"' {
+				// Проверяем двойную кавычку
 				if i+1 < len(line) && line[i+1] == '"' {
 					currentField = append(currentField, '"')
-					i++
+					i += 2
+					continue
 				} else {
 					inQuotes = false
+					i++
+					continue
 				}
-			} else {
-				currentField = append(currentField, char)
 			}
+			currentField = append(currentField, char)
+			i++
 		} else {
 			switch char {
 			case '"':
-				if len(currentField) > 0 {
-					return nil, errors.ErrQuote
-				}
 				inQuotes = true
+				i++
 			case ',':
 				fields = append(fields, string(currentField))
 				currentField = []byte{}
+				i++
 			default:
 				currentField = append(currentField, char)
+				i++
 			}
 		}
 	}
-	if inQuotes {
-		return nil, errors.ErrQuote
-	}
+
+	// Добавляем последнее поле
 	fields = append(fields, string(currentField))
+
 	return fields, nil
 }
