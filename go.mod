@@ -1,3 +1,3 @@
-module alibrary
+module csvparser
 
 go 1.22

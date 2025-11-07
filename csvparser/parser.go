@@ -1,6 +1,6 @@
 package csvparser
 
-import "a-library/csvparser/errors"
+import "csvparser/errors"
 
 func ParseCSVLine(line string) ([]string, error) {
 	if len(line) == 0 {

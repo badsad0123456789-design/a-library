@@ -1,7 +1,7 @@
 package main
 
 import (
-	"a-library/csvparser/reader"
+	"csvparser/reader"
 	"errors"
 	"fmt"
 	"io"

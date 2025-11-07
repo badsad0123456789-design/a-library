@@ -1,10 +1,9 @@
 package csvparser
 
 import (
-	"a-library-for-others/internal/tools"
+	"csvparser/errors"
+	"csvparser/reader"
 	"io"
-
-	custom_errors "a-library-for-others/internal/errors"
 )
 
 type CSVParserFields struct {
@@ -37,10 +36,10 @@ func (c *CSVParserFields) ReadLine(r io.Reader) (string, error) {
 	}
 	clearLine := string(lineBytes)
 
-	parsedFields, err := tools.ParseCSVLine(clearLine)
+	parsedFields, err := reader.ParseCSVLine(clearLine)
 	if err != nil {
 		c.fields = nil
-		return "", custom_errors.ErrQuote
+		return "", errors.ErrQuote
 	}
 
 	c.fields = parsedFields
@@ -49,7 +48,7 @@ func (c *CSVParserFields) ReadLine(r io.Reader) (string, error) {
 
 func (c *CSVParserFields) GetField(n int) (string, error) {
 	if n < 0 || n >= len(c.fields) {
-		return "", custom_errors.ErrFieldCount
+		return "", errors.ErrFieldCount
 	}
 	return c.fields[n], nil
 }
