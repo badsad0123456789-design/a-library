@@ -16,6 +16,10 @@ func (cp *CSVParser) ReadLine(r io.Reader) (string, error) {
 
 	line = strings.TrimSuffix(line, "\r\n")
 
+	if len(line) == 0 {
+		return "", nil
+	}
+
 	if strings.Count(line, "\"")%2 != 0 {
 		return "", ErrQuote
 	}
@@ -23,8 +27,4 @@ func (cp *CSVParser) ReadLine(r io.Reader) (string, error) {
 	cp.lastLine = line
 	cp.fields = ParseCSVLine(line)
 	return line, nil
-}
-
-func A() {
-	//
 }

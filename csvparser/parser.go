@@ -1,37 +1,46 @@
 package csvparser
 
-import "strings"
+import "a-library/csvparser/errors"
 
-func ParseCSVLine(line string) []string {
+func ParseCSVLine(line string) ([]string, error) {
+	if len(line) == 0 {
+		return []string{}, nil
+	}
 	var fields []string
-	var currentField strings.Builder
-
+	var currentField []byte
 	inQuotes := false
-
 	for i := 0; i < len(line); i++ {
 		char := line[i]
 
-		switch char {
-		case '"':
-			if inQuotes && i+1 < len(line) && line[i+1] == '"' {
-				currentField.WriteByte('"')
-				i++
+		if inQuotes {
+			if char == '"' {
+				if i+1 < len(line) && line[i+1] == '"' {
+					currentField = append(currentField, '"')
+					i++
+				} else {
+					inQuotes = false
+				}
 			} else {
-				inQuotes = !inQuotes
+				currentField = append(currentField, char)
 			}
-		case ',':
-			if inQuotes {
-				currentField.WriteByte(char)
-			} else {
-				fields = append(fields, currentField.String())
-				currentField.Reset()
+		} else {
+			switch char {
+			case '"':
+				if len(currentField) > 0 {
+					return nil, errors.ErrQuote
+				}
+				inQuotes = true
+			case ',':
+				fields = append(fields, string(currentField))
+				currentField = []byte{}
+			default:
+				currentField = append(currentField, char)
 			}
-		default:
-			currentField.WriteByte(char)
 		}
 	}
-
-	fields = append(fields, currentField.String())
-
-	return fields
+	if inQuotes {
+		return nil, errors.ErrQuote
+	}
+	fields = append(fields, string(currentField))
+	return fields, nil
 }
